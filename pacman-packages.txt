@@ -1,0 +1,7 @@
+hostapd
+dnsmasq
+iw
+wireless-regdb
+stow
+podman
+podman-compose
