@@ -45,6 +45,7 @@ class Camera:
                     if (ack['ID']==message['ID']):
                         if ('Response' in ack and ack['Response'] != "Ack"):
                             s_print(f"<[{self.ip}][{self.id}] {ack['Response']}")
+                            s_print(f"  Full response: {ack}")
                             result = False
                         else:
                             s_print(f"<[{self.ip}][{self.id}] Ack")

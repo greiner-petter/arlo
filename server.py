@@ -60,6 +60,9 @@ class ConnectionThread(threading.Thread):
                         camera.registration = msg
                     camera.persist()
                     s_print(f"<[{self.ip}][{msg['ID']}] Registration from {msg['SystemSerialNumber']} - {camera.hostname}")
+                    s_print(f"  Model: {msg['SystemModelNumber']} FW: {msg['SystemFirmwareVersion']}")
+                    if 'Capabilities' in msg:
+                        s_print(f"  Capabilities: {msg['Capabilities']}")
                     if msg['SystemModelNumber'] == 'VMC5040':
                         registerSet = Message(arlo.messages.REGISTER_SET_INITIAL_ULTRA)
                     elif msg['SystemModelNumber'] == 'VMC3030':
