@@ -1,0 +1,16 @@
+services:
+  arlo-cam-api:
+    build: .
+    image: localhost/arlo-cam-api:latest
+    container_name: arlo-cam-api
+    # Host netns so the container IS the basestation at 172.14.1.1:4000,
+    # sees real camera source IPs, and can reach cameras on :4000/:554.
+    network_mode: host
+    # Rootless: map host uid 1000 -> container uid 1000 so the bind-mounted
+    # arlo.db / recordings are writable by the in-image `arlo` user.
+    userns_mode: keep-id
+    restart: always
+    volumes:
+      - ./arlo.db:/app/arlo.db
+      - ./config.yaml:/app/config.yaml
+      - ./recordings:/recordings
