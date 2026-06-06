@@ -12,7 +12,63 @@ the cameras connect to us. Or we can try and use WPS to get the cameras to sync 
 
 Currently running this on a Raspberry Pi 1b with a TP-Link TL-WN722N USB WiFi adapter.
 
-# Install
+# Deployment (this fork — Arch Linux + Podman + stow)
+
+This fork runs the basestation in a **Podman** container (Python 3.7 image, so the
+original pinned deps work) and manages the host AP config (hostapd / dnsmasq /
+systemd-networkd) with **GNU stow**. Clone into `~/arlo`.
+
+## 1. Packages
+
+```
+sudo pacman -S --needed - < pacman-packages.txt
+```
+
+## 2. Host config (stow)
+
+The `system/` directory is a stow package mirroring `/etc` — it symlinks hostapd,
+dnsmasq, the NetworkManager "unmanage wlan0" drop-in, and the networkd static IP
+(`172.14.1.1/24`) into place:
+
+```
+# move package defaults aside so stow can place its symlinks
+sudo mv /etc/hostapd/hostapd.conf    /etc/hostapd/hostapd.conf.bak       # if present
+sudo mv /etc/hostapd/hostapd.wpa_psk /etc/hostapd/hostapd.wpa_psk.bak    # if present
+sudo stow -d ~/arlo -t / system
+sudo systemctl enable --now systemd-networkd hostapd dnsmasq
+```
+
+## 3. WPA passphrase
+
+`hostapd.conf` reads the key from `wpa_psk_file=/etc/hostapd/hostapd.wpa_psk`. The
+committed file ships a commented placeholder:
+
+```
+# 00:00:00:00:00:00 <insert-passphrase-here>
+```
+
+Remove the leading `#` and change the passphrase to something of your choosing, then keep
+your edit out of git and restart hostapd:
+
+```
+git update-index --skip-worktree system/etc/hostapd/hostapd.wpa_psk
+sudo systemctl restart hostapd
+```
+
+The cameras learn this PSK when you sync them (`sudo hostapd_cli wps_pbc`), so pick
+anything you like and re-sync — nothing to look up.
+
+## 4. Basestation container
+
+```
+podman compose up -d --build      # build + run
+podman compose logs -f            # follow logs
+podman compose stop               # stop without removing
+```
+
+Recordings persist to `./recordings` (set `RecordingBasePath: "/recordings/"` in `config.yaml`).
+
+# Install locally
 
 Tested working on Raspberry Pi OS Lite released 2nd December 2020:
 
