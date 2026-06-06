@@ -63,14 +63,13 @@ class ConnectionThread(threading.Thread):
                     s_print(f"  Model: {msg['SystemModelNumber']} FW: {msg['SystemFirmwareVersion']}")
                     if 'Capabilities' in msg:
                         s_print(f"  Capabilities: {msg['Capabilities']}")
-                    if msg['SystemModelNumber'] == 'VMC5040':
+                    if msg['SystemModelNumber'] ==  'VMC5040':
                         registerSet = Message(arlo.messages.REGISTER_SET_INITIAL_ULTRA)
                     elif msg['SystemModelNumber'] == 'VMC3030':
                         registerSet = Message(arlo.messages.REGISTER_SET_INITIAL_VMC3030)
                     else:
                         registerSet = Message(arlo.messages.REGISTER_SET_INITIAL)
-                    if msg['SystemModelNumber'] != 'VMC3030':
-                        registerSet['WifiCountryCode'] = WIFI_COUNTRY_CODE
+                    registerSet['WifiCountryCode'] = WIFI_COUNTRY_CODE
                     camera.send_message(registerSet)
                 elif (msg['Type'] == "status"):
                     s_print(f"<[{self.ip}][{msg['ID']}] Status from {msg['SystemSerialNumber']}")
