@@ -60,11 +60,14 @@ class ConnectionThread(threading.Thread):
                         camera.registration = msg
                     camera.persist()
                     s_print(f"<[{self.ip}][{msg['ID']}] Registration from {msg['SystemSerialNumber']} - {camera.hostname}")
-                    if msg['SystemModelNumber'] ==  'VMC5040':
+                    if msg['SystemModelNumber'] == 'VMC5040':
                         registerSet = Message(arlo.messages.REGISTER_SET_INITIAL_ULTRA)
+                    elif msg['SystemModelNumber'] == 'VMC3030':
+                        registerSet = Message(arlo.messages.REGISTER_SET_INITIAL_VMC3030)
                     else:
                         registerSet = Message(arlo.messages.REGISTER_SET_INITIAL)
-                    registerSet['WifiCountryCode'] = WIFI_COUNTRY_CODE
+                    if msg['SystemModelNumber'] != 'VMC3030':
+                        registerSet['WifiCountryCode'] = WIFI_COUNTRY_CODE
                     camera.send_message(registerSet)
                 elif (msg['Type'] == "status"):
                     s_print(f"<[{self.ip}][{msg['ID']}] Status from {msg['SystemSerialNumber']}")

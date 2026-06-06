@@ -611,6 +611,42 @@ REGISTER_SET_SUBSCRIPTION_QUALITY = {
     }
 }
 
+REGISTER_SET_INITIAL_VMC3030 = {
+        "Type":"registerSet",
+        "ID":-1,
+        "SetValues":{
+                "VideoExposureCompensation":0,
+                "VideoMirror":False,
+                "VideoFlip":False,
+                "VideoWindowStartX":0,
+                "VideoWindowStartY":0,
+                "VideoWindowEndX":1280,
+                "VideoWindowEndY":720,
+                "MaxMissedBeaconTime":10,
+                "MaxStreamTimeLimit":1800,
+                "VideoAntiFlickerRate":50,
+                "NightVisionMode":True,
+                "MaxUserStreamTimeLimit":1800,
+                "MaxMotionStreamTimeLimit":120,
+                "VideoTargetBitrate":1000,
+                "PIRTargetState":"Disarmed",
+                "VideoMotionEstimationEnable":False,
+                "DefaultMotionStreamTimeLimit":10
+                }
+        }
+
+REGISTER_SET_ARM_VMC3030 = {
+        "Type":"registerSet",
+        "ID":-1,
+        "SetValues":{
+                "PIRTargetState":"Armed",
+                "PIRStartSensitivity":80,
+                "PIRAction":"Stream",
+                "VideoMotionEstimationEnable":True,
+                "VideoMotionSensitivity":80
+                }
+        }
+
 REGISTER_SET_INITIAL = {
         "Type":"registerSet",
         "ID":-1,

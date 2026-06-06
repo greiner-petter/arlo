@@ -107,18 +107,20 @@ class Camera:
         register_set = Message(arlo.messages.REGISTER_SET)
         pir_target_state = args['PIRTargetState']
         video_motion_estimation_enable = args['VideoMotionEstimationEnable']
-        audio_target_state = args['AudioTargetState']
 
-        register_set["SetValues"] = {
+        set_values = {
                 "PIRTargetState":pir_target_state,
                 "PIRStartSensitivity":80,
                 "PIRAction":"Stream",
                 "VideoMotionEstimationEnable":video_motion_estimation_enable,
                 "VideoMotionSensitivity":80,
-                "AudioTargetState":audio_target_state,
-                "DefaultMotionStreamTimeLimit":10 # Unclear what this does, only set in normal traffic when 'Disarmed'
+                "DefaultMotionStreamTimeLimit":10
             }
 
+        if 'AudioTargetState' in args and self.hostname and not self.hostname.startswith("VMC3030"):
+            set_values["AudioTargetState"] = args['AudioTargetState']
+
+        register_set["SetValues"] = set_values
         return self.send_message(register_set)
 
     def set_user_stream_active(self,active):
